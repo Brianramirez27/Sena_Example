@@ -18,6 +18,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+templates = Jinja2Templates(directory="templates")
+
 app.include_router(brands.router, prefix="/api/brands", tags=["Brands"])
 app.include_router(status.router, prefix="/api/status", tags=["Status"])
 
