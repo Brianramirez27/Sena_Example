@@ -20,3 +20,8 @@ app.add_middleware(
 
 app.include_router(brands.router, prefix="/api/brands", tags=["Brands"])
 app.include_router(status.router, prefix="/api/status", tags=["Status"])
+
+
+@app.get("/", include_in_schema=False)
+def index(request: Request):
+    return templates.TemplateResponse("index.html", {"request": request})
