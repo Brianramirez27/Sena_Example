@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Brands Manager · SENA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --border: #2a2a2a;
+      --accent: #00e5a0;
+      --accent2: #ff4d6d;
+      --text: #f0f0f0;
+      --muted: #666;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+    }
+
+    header .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.1rem;
+      color: var(--accent);
+      letter-spacing: -1px;
+    }
+
+    header .subtitle {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      margin-left: auto;
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      min-height: calc(100vh - 65px);
+    }
+
+    /* SIDEBAR FORM */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 32px 28px;
+      background: var(--surface);
+    }
+
+    .sidebar h2 {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: #1e1e1e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      transition: border 0.2s;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    select option { background: #1e1e1e; }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .editing-indicator {
+      display: none;
+      background: #1a2a20;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+    }
+
+    .editing-indicator.active { display: block; }
+
+    /* MAIN TABLE */
+    .main {
+      padding: 32px 36px;
+      overflow-x: auto;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .table-header h2 {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    #brandCount {
+      font-family: 'Space Mono', monospace;
+      font-size: 2rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #1e1e1e;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    tr:hover td { background: #161616; }
+
+    .slug-cell {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-edit, .btn-delete {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: 'Space Mono', monospace;
+      transition: all 0.15s;
+    }
+
+    .btn-edit {
+      background: #1e2e26;
+      color: var(--accent);
+      border: 1px solid #2a3a30;
+    }
+
+    .btn-edit:hover { background: #2a3e32; }
+
+    .btn-delete {
+      background: #2a1622;
+      color: var(--accent2);
+      border: 1px solid #3a2030;
+    }
+
+    .btn-delete:hover { background: #3a202e; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      font-family: 'Space Mono', monospace;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 999;
+    }
+
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.error { border-color: var(--accent2); }
+
+    .date-cell { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BRANDS_CRUD</div>
+  <div class="subtitle">Gestión de marcas · FastAPI + PostgreSQL</div>
+  <div class="badge">SENA 2025</div>
+</header>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <h2>OPERACIONES</h2>
+
+    <div class="editing-indicator" id="editingBadge">
+      ✏ EDITANDO ID #<span id="editingId"></span>
+    </div>
+
+    <div class="form-group">
+      <label>NOMBRE DE MARCA</label>
+      <input type="text" id="brandName" placeholder="Ej: Nike, LEGO..."/>
+    </div>
+
+    <div class="form-group">
+      <label>SLUG (URL)</label>
+      <input type="text" id="brandSlug" placeholder="auto-generado"/>
+    </div>
+
+    <div class="form-group">
+      <label>ESTADO</label>
+      <select id="brandStatus">
+        <option value="">-- Seleccionar estado --</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveBrand()">
+      GUARDAR MARCA
+    </button>
+    <button class="btn btn-secondary" onclick="cancelEdit()">
+      CANCELAR
+    </button>
+
+    <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border);">
+      <h2 style="margin-bottom: 16px;">ESTADOS RÁPIDOS</h2>
+      <div class="form-group">
+        <input type="text" id="statusName" placeholder="Nombre del estado"/>
+      </div>
+      <div class="form-group">
+        <input type="text" id="statusColor" placeholder="#00e5a0 (color hex)"/>
+      </div>
+      <button class="btn btn-secondary" onclick="createStatus()">
+        + CREAR ESTADO
+      </button>
+    </div>
+  </aside>
+
+  <!-- TABLE -->
+  <main class="main">
+    <div class="table-header">
+      <div>
+        <h2>MARCAS REGISTRADAS</h2>
+        <div id="brandCount">0</div>
+      </div>
+      <button class="btn btn-primary" style="width:auto; padding: 10px 24px;" onclick="loadBrands()">
+        ↻ REFRESCAR
+      </button>
+    </div>
+
+    <div id="tableWrapper">
+      <div class="empty-state">
+        <div class="icon">⬡</div>
+        <p>Cargando marcas...</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API = '';  // mismo origen, FastAPI sirve el HTML
+  let editingId = null;
+  let statusList = [];
+
+  // Auto-slug desde nombre
+  document.getElementById('brandName').addEventListener('input', (e) => {
+    if (!editingId) {
+      const slug = e.target.value
+        .toLowerCase().trim()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/[\s_-]+/g, '-');
+      document.getElementById('brandSlug').value = slug;
+    }
+  });
+
+  function showToast(msg, error = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show' + (error ? ' error' : '');
+    setTimeout(() => t.className = '', 2800);
+  }
+
+  async function loadStatus() {
+    const res = await fetch(`${API}/api/status/`);
+    statusList = await res.json();
+    const sel = document.getElementById('brandStatus');
+    sel.innerHTML = '<option value="">-- Seleccionar estado --</option>';
+    statusList.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.status_id;
+      opt.textContent = s.status_name;
+      sel.appendChild(opt);
+    });
+  }
+
+  async function createStatus() {
+    const name = document.getElementById('statusName').value.trim();
+    const color = document.getElementById('statusColor').value.trim() || '#00e5a0';
+    if (!name) { showToast('Escribe un nombre de estado', true); return; }
+    const res = await fetch(`${API}/api/status/`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ status_name: name, status_color_code: color, status_description: '' })
+    });
+    if (res.ok) {
+      document.getElementById('statusName').value = '';
+      document.getElementById('statusColor').value = '';
+      await loadStatus();
+      showToast('✓ Estado creado');
+    } else { showToast('Error al crear estado', true); }
+  }
+
+  async function loadBrands() {
+    const res = await fetch(`${API}/api/brands/`);
+    const brands = await res.json();
+    document.getElementById('brandCount').textContent = brands.length;
+
+    const wrapper = document.getElementById('tableWrapper');
+    if (!brands.length) {
+      wrapper.innerHTML = `<div class="empty-state"><div class="icon">⬡</div><p>No hay marcas. ¡Crea la primera!</p></div>`;
+      return;
+    }
+
+    const rows = brands.map(b => {
+      const st = b.status;
+      const color = st?.status_color_code || '#666';
+      const date = b.brand_created_at
+        ? new Date(b.brand_created_at).toLocaleDateString('es-CO')
+        : '—';
+      return `
+        <tr>
+          <td><strong>#${b.brand_id}</strong></td>
+          <td>${b.brand_name}</td>
+          <td class="slug-cell">${b.brand_slug}</td>
+          <td>
+            <span class="status-pill" style="border-color:${color}33; background:${color}11;">
+              <span class="status-dot" style="background:${color}"></span>
+              ${st?.status_name || 'Sin estado'}
+            </span>
+          </td>
+          <td class="date-cell">${date}</td>
+          <td>
+            <div class="actions">
+              <button class="btn-edit" onclick="editBrand(${b.brand_id}, '${b.brand_name}', '${b.brand_slug}', ${b.brand_status_id})">EDITAR</button>
+              <button class="btn-delete" onclick="deleteBrand(${b.brand_id})">ELIMINAR</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+
+    wrapper.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>NOMBRE</th><th>SLUG</th><th>ESTADO</th><th>CREADO</th><th>ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  async function saveBrand() {
+    const name = document.getElementById('brandName').value.trim();
+    const slug = document.getElementById('brandSlug').value.trim();
+    const statusId = document.getElementById('brandStatus').value;
+
+    if (!name || !statusId) {
+      showToast('Completa nombre y estado', true);
+      return;
+    }
+
+    const body = { brand_name: name, brand_slug: slug || name.toLowerCase().replace(/\s+/g,'-'), brand_status_id: parseInt(statusId) };
+    let url = `${API}/api/brands/`;
+    let method = 'POST';
+
+    if (editingId) {
+      url = `${API}/api/brands/${editingId}`;
+      method = 'PUT';
+    }
+
+    const res = await fetch(url, {
+      method,
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+
+    if (res.ok) {
+      showToast(editingId ? '✓ Marca actualizada' : '✓ Marca creada');
+      cancelEdit();
+      await loadBrands();
+    } else {
+      const err = await res.json();
+      showToast(err.detail || 'Error al guardar', true);
+    }
+  }
+
+  function editBrand(id, name, slug, statusId) {
+    editingId = id;
+    document.getElementById('brandName').value = name;
+    document.getElementById('brandSlug').value = slug;
+    document.getElementById('brandStatus').value = statusId;
+    document.getElementById('editingId').textContent = id;
+    document.getElementById('editingBadge').classList.add('active');
+    document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    document.getElementById('brandName').value = '';
+    document.getElementById('brandSlug').value = '';
+    document.getElementById('brandStatus').value = '';
+    document.getElementById('editingBadge').classList.remove('active');
+  }
+
+  async function deleteBrand(id) {
+    if (!confirm(`¿Eliminar marca #${id}?`)) return;
+    const res = await fetch(`${API}/api/brands/${id}`, { method: 'DELETE' });
+    if (res.ok || res.status === 204) {
+      showToast('✓ Marca eliminada');
+      await loadBrands();
+    } else {
+      showToast('Error al eliminar', true);
+    }
+  }
+
+  // Init
+  (async () => {
+    await loadStatus();
+    await loadBrands();
+  })();
+</script>
+</body>
+</html>
